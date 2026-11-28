@@ -4,3 +4,6 @@
 build/
 xcuserdata/
 *.xcuserstate
+
+# Stray index store from a mis-passed -Xcc flag; never part of the project.
+-Xcc/

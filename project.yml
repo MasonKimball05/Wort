@@ -186,3 +186,22 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.masonkimball.wort.widget
         PRODUCT_NAME: WortWidget
         SKIP_INSTALL: YES
+
+# The apps get their own schemes, so Xcode's Run starts the app (not a widget).
+schemes:
+  Wort-iOS:
+    build:
+      targets:
+        Wort-iOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  Wort-macOS:
+    build:
+      targets:
+        Wort-macOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
