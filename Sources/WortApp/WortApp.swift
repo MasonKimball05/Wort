@@ -4,7 +4,13 @@ import WortCore
 
 @main
 struct WortApp: App {
-    let container = Store.makeContainer()
+    let container: ModelContainer
+
+    init() {
+        // Listening before the container opens, so its first setup and import show in Settings.
+        SyncMonitor.shared.start()
+        container = Store.makeContainer()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -51,6 +57,7 @@ struct ContentView: View {
     /// On launch and whenever the app comes back: pick up shared words, merge
     /// anything synced twice, and look up whatever is still missing details.
     func refresh() async {
+        CloudSettings.start()
         _ = Store.importInbox(context: context)
         Store.deduplicate(context: context)
         await Enricher.run(context: context)

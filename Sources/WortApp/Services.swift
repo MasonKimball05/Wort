@@ -83,8 +83,9 @@ final class Speaker {
 @MainActor
 enum Queue {
     static var newPerDay: Int {
-        get { UserDefaults.standard.object(forKey: "newPerDay") as? Int ?? 15 }
-        set { UserDefaults.standard.set(newValue, forKey: "newPerDay") }
+        // Synced, so the same limit applies on every device (new cards today are counted across all of them).
+        get { CloudSettings.object("newPerDay") as? Int ?? 15 }
+        set { CloudSettings.set(newValue, "newPerDay") }
     }
 
     static func next(context: ModelContext, now: Date = .now) -> [Card] {

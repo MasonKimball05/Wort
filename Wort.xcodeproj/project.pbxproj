@@ -10,7 +10,9 @@
 		09EE4C7EF8AC74E13931E0DA /* WortCore in Frameworks */ = {isa = PBXBuildFile; productRef = 54455545CE623CEE99CCF9E8 /* WortCore */; };
 		0A4C61D0A3A51B43157B2DB1 /* ListeningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E9F2D3DBADEE4BACCAE8FD /* ListeningView.swift */; };
 		0B8E76475F713671CC6F1E52 /* WortApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F181A15363F69F911C1A532 /* WortApp.swift */; };
+		1128E19E03B9CA0CAE7D98CC /* CloudSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C3ED3301268830E90DAFAF /* CloudSettings.swift */; };
 		130A6D12770F0B12C014ACC6 /* WordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942D23C13C2A41EE4CB1C16D /* WordsView.swift */; };
+		1806C4846080B85DC9F7B0C8 /* CloudSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C3ED3301268830E90DAFAF /* CloudSettings.swift */; };
 		18D0B96992E2CE826FE4E975 /* WortWidget-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 10C8FA554E17D0389AC324C5 /* WortWidget-iOS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1B0A445F36DB40341F0AB80E /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EABFA59B8CC51046452FE2C /* WidgetBridge.swift */; };
 		1BCE5AC1DC51E5DC5081E3C0 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B9564781C4DF7A15E6AA602C /* SwiftUI.framework */; };
@@ -19,11 +21,13 @@
 		211D3567818452AB38A35E13 /* WortWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88779D483BC97D0F810DD04 /* WortWidget.swift */; };
 		23B7093DF9C0B70A3D79C4F8 /* WortWidget-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 238EEE1DACADCE056ED00BD9 /* WortWidget-macOS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		278B83546453972463B1BD7B /* WortShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 648452B00EAB6006BE7DB858 /* WortShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2F1C8781A86E6B6D0854DD22 /* SyncMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44C8B92228FBD75FCF625982 /* SyncMonitor.swift */; };
 		2F31A4920338DAA3BFE408F7 /* WortCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4DEE212CEA52ED3199B4E7A3 /* WortCore */; };
 		3574B9F18DE6CFD6AF56C1CE /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EABFA59B8CC51046452FE2C /* WidgetBridge.swift */; };
 		397F7033E8708A05F4403EE5 /* WordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942D23C13C2A41EE4CB1C16D /* WordsView.swift */; };
 		3E1202ADBD24B16C2067B12B /* AppGroupShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBF6B6FE6133B2916AC9EDB /* AppGroupShared.swift */; };
 		45E33F16BA3B033EDE338FB2 /* GrammarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DA9E5F3535EB1405D5747C /* GrammarView.swift */; };
+		49140B9D3A071D50A778AA85 /* SyncMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44C8B92228FBD75FCF625982 /* SyncMonitor.swift */; };
 		49A0CDC154275F4D91E95632 /* WortCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7F674CA77FF1F2BDDE7D99A3 /* WortCore */; };
 		4A7685E28D23C0B86A0EFB43 /* AppGroupShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBF6B6FE6133B2916AC9EDB /* AppGroupShared.swift */; };
 		4AE532B0A36C9DD720ED5ADC /* ExtractArticle.js in Resources */ = {isa = PBXBuildFile; fileRef = CB1A3E1FAF05EFA2C0A8967E /* ExtractArticle.js */; };
@@ -114,11 +118,13 @@
 
 /* Begin PBXFileReference section */
 		047A3A1DDD4715E2395B0FB0 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		05C3ED3301268830E90DAFAF /* CloudSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSettings.swift; sourceTree = "<group>"; };
 		10C8FA554E17D0389AC324C5 /* WortWidget-iOS.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "WortWidget-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A5DDB1ECFEF2A4011728535 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		238EEE1DACADCE056ED00BD9 /* WortWidget-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "WortWidget-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		39A450C9965FB2AA81F55B9D /* Wort-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Wort-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F181A15363F69F911C1A532 /* WortApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WortApp.swift; sourceTree = "<group>"; };
+		44C8B92228FBD75FCF625982 /* SyncMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncMonitor.swift; sourceTree = "<group>"; };
 		4EABFA59B8CC51046452FE2C /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		5AF3632EA827047B5C27C5A6 /* Wort-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Wort-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DBF6B6FE6133B2916AC9EDB /* AppGroupShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupShared.swift; sourceTree = "<group>"; };
@@ -266,6 +272,7 @@
 			children = (
 				E83162EEB4809FC829924D7E /* AddWordView.swift */,
 				5DBF6B6FE6133B2916AC9EDB /* AppGroupShared.swift */,
+				05C3ED3301268830E90DAFAF /* CloudSettings.swift */,
 				EE3303685AAABFFED1E4A55D /* ExportView.swift */,
 				A1DA9E5F3535EB1405D5747C /* GrammarView.swift */,
 				B5E9F2D3DBADEE4BACCAE8FD /* ListeningView.swift */,
@@ -276,6 +283,7 @@
 				E8D6A00237304E68332DB094 /* SettingsView.swift */,
 				7197AE2DDCFF1A3CD2BB8F23 /* Store.swift */,
 				87D05C7D760A60ED21E4C496 /* StreakView.swift */,
+				44C8B92228FBD75FCF625982 /* SyncMonitor.swift */,
 				FCBE87B53CFF3C67FC84D074 /* TroubleView.swift */,
 				4EABFA59B8CC51046452FE2C /* WidgetBridge.swift */,
 				CFDF192D84C12FEB4BEF589A /* WordInfo.swift */,
@@ -499,6 +507,7 @@
 			files = (
 				86C31EB38A83EDEE70FED04F /* AddWordView.swift in Sources */,
 				1CFDFFFFD75FFD0D66A8DC3F /* AppGroupShared.swift in Sources */,
+				1128E19E03B9CA0CAE7D98CC /* CloudSettings.swift in Sources */,
 				63D1E835ACA575C0C4A0EF84 /* ExportView.swift in Sources */,
 				45E33F16BA3B033EDE338FB2 /* GrammarView.swift in Sources */,
 				7BB027DE47246209E7A830F2 /* ListeningView.swift in Sources */,
@@ -509,6 +518,7 @@
 				80FF26C5856654E64F3BE37D /* SettingsView.swift in Sources */,
 				CDAF476C8EE7FE3F763798B0 /* Store.swift in Sources */,
 				F2648EE0719FA02ED273FBDA /* StreakView.swift in Sources */,
+				49140B9D3A071D50A778AA85 /* SyncMonitor.swift in Sources */,
 				97C11F4569F41F0B5581FFA3 /* TroubleView.swift in Sources */,
 				1B0A445F36DB40341F0AB80E /* WidgetBridge.swift in Sources */,
 				723F86D062F2C9EF3E775432 /* WordInfo.swift in Sources */,
@@ -523,6 +533,7 @@
 			files = (
 				F4B44DFB75581EEFBD497F4E /* AddWordView.swift in Sources */,
 				3E1202ADBD24B16C2067B12B /* AppGroupShared.swift in Sources */,
+				1806C4846080B85DC9F7B0C8 /* CloudSettings.swift in Sources */,
 				7AA014F542908F7DD79C24A7 /* ExportView.swift in Sources */,
 				6FE6A10C15C08F58AFFE379F /* GrammarView.swift in Sources */,
 				0A4C61D0A3A51B43157B2DB1 /* ListeningView.swift in Sources */,
@@ -533,6 +544,7 @@
 				67AFB69B1694EDCAD54218B7 /* SettingsView.swift in Sources */,
 				72CC40E0FDDF0B6529B9FC3B /* Store.swift in Sources */,
 				1E36AB122EE1D6D2FB0AA6FD /* StreakView.swift in Sources */,
+				2F1C8781A86E6B6D0854DD22 /* SyncMonitor.swift in Sources */,
 				CF08DD6053A391559DF9B566 /* TroubleView.swift in Sources */,
 				3574B9F18DE6CFD6AF56C1CE /* WidgetBridge.swift in Sources */,
 				C513EC35AFF6A92075ECB12C /* WordInfo.swift in Sources */,

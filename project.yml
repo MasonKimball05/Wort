@@ -36,6 +36,8 @@ targets:
         com.apple.security.application-groups: [group.com.masonkimball.wort]
         com.apple.developer.icloud-container-identifiers: [iCloud.com.masonkimball.wort]
         com.apple.developer.icloud-services: [CloudKit]
+        # Small settings (new words a day, saved sentences) through iCloud key-value storage.
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)com.masonkimball.wort
         aps-environment: development
     info:
       path: Resources/Info-iOS.plist
@@ -114,6 +116,7 @@ targets:
         com.apple.security.files.user-selected.read-write: true
         com.apple.developer.icloud-container-identifiers: [iCloud.com.masonkimball.wort]
         com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)com.masonkimball.wort
         com.apple.developer.aps-environment: development
     info:
       path: Resources/Info-macOS.plist

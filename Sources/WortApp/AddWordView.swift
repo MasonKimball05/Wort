@@ -117,6 +117,7 @@ struct AddWordView: View {
             .navigationTitle("Add a word")
             .onChange(of: choice) { _, _ in fillDetails() }
             .onAppear { sentences = SavedSentences.all }
+            .onReceive(NotificationCenter.default.publisher(for: CloudSettings.changed)) { _ in sentences = SavedSentences.all }
         }
     }
 

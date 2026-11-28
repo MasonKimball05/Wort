@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var newPerDay = Queue.newPerDay
     @State private var message: String?
     @State private var counts: [String: Int] = [:]
+    private var sync = SyncMonitor.shared
 
     var body: some View {
         NavigationStack {
@@ -43,11 +44,19 @@ struct SettingsView: View {
 
                 Section("Daily") {
                     Stepper("New words a day: \(newPerDay)", value: $newPerDay, in: 0...50, step: 5)
-                        .onChange(of: newPerDay) { _, v in Queue.newPerDay = v }
+                        .onChange(of: newPerDay) { _, v in if v != Queue.newPerDay { Queue.newPerDay = v } }
+                        .onReceive(NotificationCenter.default.publisher(for: CloudSettings.changed)) { _ in
+                            newPerDay = Queue.newPerDay      // changed on another device
+                        }
                 }
 
                 Section("Sync") {
                     LabeledContent("iCloud sync", value: Store.syncStatus)
+                    LabeledContent("iCloud account", value: sync.account)
+                    stepRow("Last sent", sync.sent)
+                    stepRow("Last received", sync.received)
+                    if let s = sync.setup, !s.ok { stepRow("Setup", s) }
+                    LabeledContent("On this device", value: "\(counts["__words"] ?? 0) words · \(counts["__reviews"] ?? 0) reviews")
                 }
 
                 Section("Collection") {
@@ -81,5 +90,23 @@ struct SettingsView: View {
 
     func refreshCounts() {
         for level in StarterDeck.levels { counts[level] = Store.imported(level: level, context: context) }
+        counts["__words"] = (try? context.fetchCount(FetchDescriptor<Word>())) ?? 0
+        counts["__reviews"] = (try? context.fetchCount(FetchDescriptor<Review>())) ?? 0
+        Task { await sync.refreshAccount() }
+    }
+
+    @ViewBuilder func stepRow(_ title: String, _ step: SyncMonitor.Step?) -> some View {
+        if let step {
+            VStack(alignment: .leading, spacing: 2) {
+                LabeledContent(title) {
+                    Label(step.at.formatted(.relative(presentation: .named)),
+                          systemImage: step.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(step.ok ? Color.green : Color.orange)
+                }
+                if let e = step.error { Text(e).font(.caption).foregroundStyle(.orange) }
+            }
+        } else {
+            LabeledContent(title, value: "Not yet this launch")
+        }
     }
 }

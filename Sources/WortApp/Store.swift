@@ -145,11 +145,13 @@ enum Store {
             for card in word.cards ?? [] {
                 if let target = (survivor.cards ?? []).first(where: { $0.kindRaw == card.kindRaw }) {
                     for review in card.reviews ?? [] { review.card = target }
+                    card.reviews = []
                     context.delete(card)
                 } else {
                     card.word = survivor
                 }
             }
+            word.cards = []         // its cards were moved or merged; the cascade must not reach them
             if survivor.english.isEmpty { survivor.english = word.english }
             if survivor.exampleGerman == nil { survivor.exampleGerman = word.exampleGerman }
             context.delete(word)
@@ -160,6 +162,7 @@ enum Store {
             for card in (word.cards ?? []).sorted(by: { $0.createdAt < $1.createdAt }) {
                 if let first = byKind[card.kindRaw] {
                     for review in card.reviews ?? [] { review.card = first }
+                    card.reviews = []
                     context.delete(card)
                 } else {
                     byKind[card.kindRaw] = card
@@ -173,22 +176,22 @@ enum Store {
 
 
 /// Sentences shared without a single word picked. Shown on the Add tab, where
-/// tapping a word in one looks it up with the sentence as its example. Kept per
-/// device (they're a to-do list, not part of the collection).
+/// tapping a word in one looks it up with the sentence as its example. Synced
+/// through iCloud's key-value store, so a sentence shared on the phone shows up on the Mac.
 enum SavedSentences {
     static let key = "savedSentences"
 
-    static var all: [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+    @MainActor static var all: [String] { CloudSettings.object(key) as? [String] ?? [] }
 
-    static func add(_ sentence: String) {
+    @MainActor static func add(_ sentence: String) {
         var list = all
         guard !list.contains(sentence) else { return }
         list.append(sentence)
-        UserDefaults.standard.set(Array(list.suffix(50)), forKey: key)
+        CloudSettings.set(Array(list.suffix(50)), key)
     }
 
-    static func remove(_ sentence: String) {
-        UserDefaults.standard.set(all.filter { $0 != sentence }, forKey: key)
+    @MainActor static func remove(_ sentence: String) {
+        CloudSettings.set(all.filter { $0 != sentence }, key)
     }
 
     /// The words of a sentence, without punctuation, for tapping.
