@@ -42,6 +42,8 @@ targets:
       properties:
         CFBundleDisplayName: Wort
         UILaunchScreen: {}
+        # iPad: every orientation, so it runs full screen and in Split View / Stage Manager.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         # CloudKit wakes the app with a silent push when the other device changes something.
         UIBackgroundModes: [remote-notification]
         CFBundleURLTypes:
@@ -51,7 +53,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.masonkimball.wort
         PRODUCT_NAME: Wort
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
 
   # Share a word (or a sentence) from Safari, Books, Notes... It only writes a
   # small file into the App Group's inbox; the app looks the word up next launch.
@@ -88,7 +90,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.masonkimball.wort.share
         PRODUCT_NAME: WortShare
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
 
   Wort-macOS:
@@ -152,7 +154,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.masonkimball.wort.widget
         PRODUCT_NAME: WortWidget
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
 
   WortWidget-macOS:
