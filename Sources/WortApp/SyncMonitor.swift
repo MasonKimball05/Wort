@@ -68,6 +68,14 @@ final class SyncMonitor {
             default: return ck.localizedDescription
             }
         }
+        // Core Data's CloudKit setup errors (NSCloudKitMirroringDelegate).
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain {
+            switch ns.code {
+            case 134400: return "No iCloud account on this device, or iCloud is off for Wort (Settings › your name › iCloud)."
+            default: break
+            }
+        }
         return error.localizedDescription
     }
 }

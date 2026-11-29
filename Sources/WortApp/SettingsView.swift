@@ -96,17 +96,23 @@ struct SettingsView: View {
     }
 
     @ViewBuilder func stepRow(_ title: String, _ step: SyncMonitor.Step?) -> some View {
-        if let step {
-            VStack(alignment: .leading, spacing: 2) {
-                LabeledContent(title) {
-                    Label(step.at.formatted(.relative(presentation: .named)),
-                          systemImage: step.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(step.ok ? Color.green : Color.orange)
+        // A plain HStack: a Label inside LabeledContent inside a VStack made the row grow very tall.
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title)
+                Spacer()
+                HStack(spacing: 6) {
+                    if let step {
+                        Image(systemName: step.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        Text(step.at.formatted(.relative(presentation: .named)))
+                    } else {
+                        Text("Not yet this launch")
+                    }
                 }
-                if let e = step.error { Text(e).font(.caption).foregroundStyle(.orange) }
+                .foregroundStyle(step.map { $0.ok ? Color.green : Color.orange } ?? .secondary)
             }
-        } else {
-            LabeledContent(title, value: "Not yet this launch")
+            .fixedSize(horizontal: false, vertical: true)
+            if let e = step?.error { Text(e).font(.caption).foregroundStyle(.orange) }
         }
     }
 }
