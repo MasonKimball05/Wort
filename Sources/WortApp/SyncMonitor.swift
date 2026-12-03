@@ -45,6 +45,12 @@ final class SyncMonitor {
     }
 
     func refreshAccount() async {
+        // Without the iCloud entitlement (unsigned and simulator builds, which use
+        // the local store) creating the CKContainer traps, so don't ask.
+        guard Store.syncStatus.hasPrefix("On") else {
+            account = "Not checked: this build doesn't sync"
+            return
+        }
         let status = try? await CKContainer(identifier: "iCloud.com.masonkimball.wort").accountStatus()
         account = switch status {
         case .available: "Signed in"

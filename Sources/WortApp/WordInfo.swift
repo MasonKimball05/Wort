@@ -57,6 +57,9 @@ struct TappableSentence: View {
     var hover = true
     /// Words you already have (lowercased), shown in the accent color.
     var known: Set<String> = []
+    /// Reading: each token's status (by dictionary form), in order. Replaces
+    /// `known` when set, and underlines the words that are probably new.
+    var statuses: [WordStatus]? = nil
     /// Keep the sentence a word came from, as its example when it's added
     /// (reading). Off in exercises, whose sentences have a gap in them.
     var keepsSentence = false
@@ -94,12 +97,14 @@ struct TappableSentence: View {
                 if token.contains("___") {
                     Text(token.replacingOccurrences(of: "___", with: "＿＿＿")).font(font)
                 } else {
+                    let status = statuses.flatMap { $0.indices.contains(i) ? $0[i] : nil }
+                    let isKnown = status.map { $0 == .known } ?? ReadingText.isKnown(token, in: known)
                     #if os(iOS)
                     WordToken(token: token, font: font, underline: underlineAll, hover: hover,
-                              known: ReadingText.isKnown(token, in: known), onTap: { show(token, sentence) })
+                              known: isKnown, isNew: status == .new, onTap: { show(token, sentence) })
                     #else
                     WordToken(token: token, font: font, underline: underlineAll, hover: hover,
-                              known: ReadingText.isKnown(token, in: known), sentence: sentence,
+                              known: isKnown, isNew: status == .new, sentence: sentence,
                               source: keepsSentence ? "reading" : "grammar")
                     #endif
                 }
@@ -145,6 +150,8 @@ struct WordToken: View {
     var underline = true
     var hover = true
     var known = false
+    /// Reading: probably a word you don't know yet. A solid orange underline.
+    var isNew = false
     /// iPhone: the sentence shows its sheet. Mac: the word shows its own popover.
     var onTap: (() -> Void)? = nil
     var sentence: String? = nil
@@ -158,7 +165,8 @@ struct WordToken: View {
         Text(token)
             .font(font)
             .foregroundStyle(known ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-            .underline(lookable && underline, pattern: .dot, color: .secondary.opacity(0.5))
+            .underline(lookable && (underline || isNew), pattern: isNew ? .solid : .dot,
+                       color: isNew ? .orange.opacity(0.85) : .secondary.opacity(0.5))
             .contentShape(Rectangle())
             .onTapGesture {
                 guard lookable else { return }

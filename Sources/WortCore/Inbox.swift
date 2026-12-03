@@ -39,12 +39,26 @@ public struct InboxItem: Codable, Equatable, Sendable {
                          reading: SharedText(title: name?.isEmpty == false ? name : nil, text: body, url: url))
     }
 
+    /// A web page shared as just its link (Safari on the Mac hands over only the
+    /// URL). The app fetches the article's text when it's opened.
+    public static func link(_ url: String, title: String?, source: String) -> InboxItem? {
+        let u = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let parsed = URL(string: u), parsed.scheme == "https" || parsed.scheme == "http", parsed.host() != nil else { return nil }
+        let name = title?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return InboxItem(text: "", source: source,
+                         reading: SharedText(title: name?.isEmpty == false ? name : nil, text: "", url: u))
+    }
+
     /// Splits shared text into the word to learn and its sentence. A single word
     /// (or "der Tisch") is the word; anything longer is kept as the sentence, and
     /// the word is left for the person to pick in the app.
     public static func fromShared(_ raw: String, source: String) -> InboxItem? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text.count <= 200_000 else { return nil }
+        // Just a link: the page, to read.
+        if !text.contains(where: \.isWhitespace), text.hasPrefix("http"), let page = link(text, title: nil, source: source) {
+            return page
+        }
         let words = text.split(whereSeparator: \.isWhitespace)
         if words.count > readingWords || text.contains("\n\n") {
             return article(title: nil, text: text, url: nil, source: source)

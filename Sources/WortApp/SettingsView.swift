@@ -50,6 +50,10 @@ struct SettingsView: View {
                         }
                 }
 
+                Section("Reading") {
+                    NavigationLink("News sources and level") { ReadingSourcesView(inSheet: false) }
+                }
+
                 Section("Sync") {
                     LabeledContent("iCloud sync", value: Store.syncStatus)
                     LabeledContent("iCloud account", value: sync.account)
@@ -67,7 +71,7 @@ struct SettingsView: View {
                 ExportSection()
 
                 Section {
-                    Text("Meanings, articles, plurals and verb forms of words you add come from Wiktionary (CC BY-SA). Only the word itself is sent.")
+                    Text("Meanings, articles, plurals and verb forms of words you add come from Wiktionary (CC BY-SA). Only the word itself is sent. Word frequencies come from FrequencyWords and wikipedia-word-frequency (CC BY-SA). News articles are fetched from the sources you follow and read on this device.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
 

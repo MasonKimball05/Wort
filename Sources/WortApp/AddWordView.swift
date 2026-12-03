@@ -42,8 +42,8 @@ struct AddWordView: View {
                         NavigationLink { ReadingListView() } label: {
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Read a German text")
-                                    Text("Paste an article, tap any word to look it up and add it.")
+                                    Text("Read German")
+                                    Text("News at your level, or a text you paste. Tap any word to look it up and add it.")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             } icon: {

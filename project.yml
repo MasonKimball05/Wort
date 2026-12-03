@@ -95,6 +95,47 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
 
+  # Safari's Share menu on the Mac: the article via ExtractArticle.js (falling
+  # back to the page's address, fetched later) or a selection. Writes into the
+  # App Group's inbox, which the Mac app reads along with its own.
+  WortShare-macOS:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/WortShareMac
+      - path: Sources/WortShare/ExtractArticle.js
+        buildPhase: resources
+      - path: Sources/WortApp/AppGroupShared.swift
+    dependencies:
+      - package: WortKit
+        product: WortCore
+    entitlements:
+      path: Resources/WortShare-macOS.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.masonkimball.wort]
+    info:
+      path: Resources/Info-Share-macOS.plist
+      properties:
+        CFBundleDisplayName: Wort
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+            NSExtensionJavaScriptPreprocessingFile: ExtractArticle
+    settings:
+      base:
+        # The iPhone extension's ID. On the Mac it gets the team's wildcard
+        # profile, which has no App Groups, so the inbox uses a team-prefixed
+        # group (those need no profile on macOS).
+        PRODUCT_BUNDLE_IDENTIFIER: com.masonkimball.wort.share
+        PRODUCT_NAME: WortShare
+        SKIP_INSTALL: YES
+
   Wort-macOS:
     type: application
     platform: macOS
@@ -105,12 +146,14 @@ targets:
       - package: WortKit
         product: WortCore
       - target: WortWidget-macOS
+      - target: WortShare-macOS
     entitlements:
       path: Resources/Wort-macOS.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        # Only for the widget's snapshot; the database stays in Application Support.
-        com.apple.security.application-groups: [group.com.masonkimball.wort]
+        # group.: the widget's snapshot. Team-prefixed: the share extension's
+        # inbox. The database stays in Application Support.
+        com.apple.security.application-groups: [group.com.masonkimball.wort, $(TeamIdentifierPrefix)com.masonkimball.wort]
         com.apple.security.network.client: true
         # The save panel for exports.
         com.apple.security.files.user-selected.read-write: true

@@ -14,6 +14,14 @@ enum Store {
 
     static func makeContainer() -> ModelContainer {
         let url = AppGroup.containerURL.appendingPathComponent("Wort.store")
+        // `-WortLocalOnly YES` (a launch argument): a local store and no CloudKit,
+        // for test runs in an unsigned or simulator build, where asking CloudKit
+        // for the account traps.
+        if UserDefaults.standard.bool(forKey: "WortLocalOnly") {
+            syncStatus = "Local only (test run)"
+            let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+            return try! ModelContainer(for: schema, configurations: config)
+        }
         do {
             // Throws without the iCloud entitlement (unsigned and simulator builds).
             let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .private("iCloud.com.masonkimball.wort"))
@@ -91,11 +99,13 @@ enum Store {
     /// marked `needsLookup` so the next lookup pass fills them in.
     @MainActor
     static func importInbox(context: ModelContext) -> Int {
-        let items = AppGroup.inbox.drain()
+        let items = AppGroup.drainAll()
         for item in items {
             // A shared article or long selection goes to the reading list.
             if let r = item.reading {
-                context.insert(Reading(title: r.title ?? ReadingText.title(for: r.text), text: r.text))
+                let title = r.title ?? (r.text.isEmpty ? r.url.flatMap { URL(string: $0)?.host() } ?? "Shared page"
+                                                       : ReadingText.title(for: r.text))
+                context.insert(Reading(title: title, text: r.text, url: r.url))
                 continue
             }
             // A shared sentence waits on the Add tab for the person to pick the word.

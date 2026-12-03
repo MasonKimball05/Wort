@@ -2,8 +2,30 @@ import SwiftData
 import SwiftUI
 import WortCore
 
-/// Texts you've pasted in to read, newest first.
+/// Reading: your saved texts, and news from the feeds you follow.
 struct ReadingListView: View {
+    @AppStorage("readingPane") private var pane = "saved"
+
+    var body: some View {
+        Group {
+            if pane == "news" { NewsListView() } else { SavedReadingsView() }
+        }
+        .navigationTitle("Reading")
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Show", selection: $pane) {
+                    Text("Saved").tag("saved")
+                    Text("News").tag("news")
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+        }
+    }
+}
+
+/// Texts you've pasted in or saved, newest first.
+struct SavedReadingsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Reading.addedAt, order: .reverse) private var readings: [Reading]
     @State private var pasting = false
@@ -14,9 +36,14 @@ struct ReadingListView: View {
                 NavigationLink { ReaderView(reading: r) } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(r.title).font(.headline).lineLimit(1)
-                        Text(r.text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                        Text("\(r.text.split(whereSeparator: \.isWhitespace).count) words")
-                            .font(.caption2).foregroundStyle(.tertiary)
+                        if r.text.isEmpty, let link = r.url {
+                            Text(link).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                            Text("Shared link, fetched when you open it").font(.caption2).foregroundStyle(.tertiary)
+                        } else {
+                            Text(r.text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            Text("\(r.text.split(whereSeparator: \.isWhitespace).count) words")
+                                .font(.caption2).foregroundStyle(.tertiary)
+                        }
                     }
                     .padding(.vertical, 2)
                 }
@@ -38,7 +65,6 @@ struct ReadingListView: View {
                 }
             }
         }
-        .navigationTitle("Reading")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Paste a text", systemImage: "plus") { pasting = true }
@@ -116,12 +142,86 @@ struct PasteTextView: View {
     }
 }
 
-/// The text, paragraph by paragraph. Tap a word (click, on the Mac) to see what
-/// it means, its gender and form, and add it. Words you already have are tinted.
+/// A saved text. A link shared from Safari on the Mac arrives without its text;
+/// it's fetched the first time it's opened.
 struct ReaderView: View {
+    @Environment(\.modelContext) private var context
     @Bindable var reading: Reading
+    @State private var tagged: [[TaggedToken]]?
+    @State private var failure: String?
+    @State private var fetching = false
+
+    var body: some View {
+        Group {
+            if !reading.text.isEmpty {
+                ReaderContent(title: reading.title, text: reading.text, tagged: tagged)
+            } else if let failure {
+                ContentUnavailableView {
+                    Label("Couldn't load the page", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(failure)
+                } actions: {
+                    Button("Try again") { Task { await fetch() } }
+                }
+            } else {
+                ProgressView("Loading the article…")
+            }
+        }
+        .navigationTitle(reading.title)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            if let link = reading.url, let url = URL(string: link) {
+                ToolbarItem(placement: .primaryAction) {
+                    Link(destination: url) { Label("Open page", systemImage: "safari") }
+                }
+            }
+        }
+        .onAppear { reading.openedAt = .now }
+        .task { if reading.text.isEmpty { await fetch() } }
+    }
+
+    func fetch() async {
+        guard let link = reading.url, !fetching else { return }
+        fetching = true
+        failure = nil
+        defer { fetching = false }
+        do {
+            let a = try await ArticleCache.article(link)
+            guard !a.article.text.isEmpty else {
+                failure = "Wort couldn't find article text on that page."
+                return
+            }
+            reading.text = a.article.text
+            tagged = a.tagged
+            if !a.article.title.isEmpty, reading.title == URL(string: link)?.host() || reading.title == "Shared page" {
+                reading.title = a.article.title
+            }
+            try? context.save()
+        } catch {
+            failure = error.localizedDescription
+        }
+    }
+}
+
+/// The text, paragraph by paragraph. Tap a word (click, on the Mac) to see what
+/// it means, its gender and form, and add it. Words you already have are in
+/// color, by their dictionary form too (ging → gehen), and words you probably
+/// don't know yet are underlined. The header says how much of the text you know.
+struct ReaderContent: View {
+    let title: String
+    let text: String
+    /// Already tagged (a fetched article); otherwise tagged here, off the main thread.
+    var tagged: [[TaggedToken]]? = nil
+    /// Shown under the title ("This looks cut off…").
+    var note: String? = nil
     @Query private var words: [Word]
     @State private var known: Set<String> = []
+    @State private var tags: [[TaggedToken]]?
+    @State private var statuses: [[WordStatus]]?
+    @State private var coverage: Coverage?
+    @State private var baseline = ReadingSettings.baseline
     #if os(iOS)
     // One sheet for the whole text: tapping a word in another paragraph while
     // it's open swaps the word shown.
@@ -129,26 +229,35 @@ struct ReaderView: View {
     #endif
 
     var body: some View {
-        let paragraphs = ReadingText.paragraphs(reading.text)
+        let paragraphs = ReadingText.paragraphs(text)
         ScrollView {
             // Lazy, so a long text only lays out the paragraphs on screen. Words
             // aren't looked up ahead of time here (a whole article would mean
             // hundreds of requests); a tap looks up that one word.
             LazyVStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(reading.title).font(.title2.bold())
-                    Label("Tap a word to look it up. Words you already have are in color.", systemImage: "hand.tap")
+                    Text(title).font(.title2.bold())
+                    if let c = coverage, c.counted > 0 {
+                        Text("\(c.label) · \(c.distinctNew) new word\(c.distinctNew == 1 ? "" : "s") underlined")
+                            .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                    }
+                    Label("Tap a word to look it up. Words you have are in color; underlined ones are probably new to you.",
+                          systemImage: "hand.tap")
                         .font(.caption).foregroundStyle(.secondary)
+                    if let note {
+                        Label(note, systemImage: "lock").font(.caption).foregroundStyle(.orange)
+                    }
                 }
                 .padding(.bottom, 4)
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, p in
+                ForEach(Array(paragraphs.enumerated()), id: \.offset) { k, p in
+                    let st = statuses.flatMap { $0.indices.contains(k) ? $0[k] : nil }
                     #if os(iOS)
                     TappableSentence(text: p, font: .title3, prefetch: false, underlineAll: false,
-                                     hover: false, known: known, keepsSentence: true,
+                                     hover: false, known: known, statuses: st, keepsSentence: true,
                                      onPick: { picked = PickedWord(token: $0, source: "reading", sentence: $1) })
                     #else
                     TappableSentence(text: p, font: .title3, prefetch: false, underlineAll: false,
-                                     hover: false, known: known, keepsSentence: true)
+                                     hover: false, known: known, statuses: st, keepsSentence: true)
                     #endif
                 }
             }
@@ -156,15 +265,33 @@ struct ReaderView: View {
             .frame(maxWidth: 680, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(reading.title)
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
         .wordSheet($picked)
         #endif
-        .onAppear { reading.openedAt = .now }
-        // Recomputed when a word is added, so it turns colored right away.
-        .task(id: words.count) {
-            known = ReadingText.knownForms(words.map { (lemma: $0.lemma, plural: $0.plural) })
+        .task(id: text) {
+            if let tagged { tags = tagged; return }
+            let t = text
+            tags = await Task.detached(priority: .userInitiated) { ReadingWords.tag(t) }.value
         }
+        // Recomputed when a word is added, so it turns colored right away.
+        .task(id: ScoreKey(words: words.count, baseline: baseline, tagged: tags?.count ?? -1)) {
+            let profile = ReadingSettings.profile(words: words)
+            known = profile.known
+            guard let tags else { return }
+            let result = await Task.detached(priority: .userInitiated) {
+                (tags.map { $0.map(profile.status) }, profile.coverage(tags))
+            }.value
+            statuses = result.0
+            coverage = result.1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: CloudSettings.changed)) { _ in
+            baseline = ReadingSettings.baseline
+        }
+    }
+
+    struct ScoreKey: Equatable {
+        var words: Int
+        var baseline: Int
+        var tagged: Int
     }
 }

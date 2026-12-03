@@ -178,9 +178,13 @@ final class Reading {
     var text: String = ""
     var addedAt: Date = Date.now
     var openedAt: Date?
+    /// The page it came from (a news article, a shared link). A Reading with a
+    /// link and no text yet (shared from Safari on the Mac) is fetched when opened.
+    var url: String?
 
-    init(title: String, text: String) {
+    init(title: String, text: String, url: String? = nil) {
         self.title = title
         self.text = text
+        self.url = url
     }
 }

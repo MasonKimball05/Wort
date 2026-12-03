@@ -25,7 +25,7 @@ enum CloudSettings {
         }
         cloud.synchronize()
         // Settings made on this device before they synced: send them up once.
-        for key in ["newPerDay", "savedSentences"] where cloud.object(forKey: key) == nil {
+        for key in ["newPerDay", "savedSentences", "readingFeeds", "readingBaseline"] where cloud.object(forKey: key) == nil {
             if let value = local.object(forKey: key) { cloud.set(value, forKey: key) }
         }
     }

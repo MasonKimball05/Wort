@@ -17,7 +17,7 @@ final class ShareViewController: UIViewController {
         var message = "Nothing to save"
         if let item {
             do {
-                try AppGroup.inbox.add(item)
+                try AppGroup.shareInbox.add(item)
                 if item.reading != nil {
                     message = "Saved to your reading list"
                 } else {

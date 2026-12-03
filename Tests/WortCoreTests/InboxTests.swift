@@ -50,3 +50,13 @@ import Testing
         #expect(InboxItem.article(title: "x", text: "  ", url: nil, source: "share") == nil)
     }
 }
+
+@Test func sharedLinkBecomesAReadingToFetch() {
+    let item = InboxItem.fromShared("https://www.tagesschau.de/inland/beispiel-100.html", source: "share")
+    #expect(item?.reading?.url == "https://www.tagesschau.de/inland/beispiel-100.html")
+    #expect(item?.reading?.text == "")
+    #expect(InboxItem.link("ftp://example.org/x", title: nil, source: "share") == nil)
+    #expect(InboxItem.link("https://example.org/a", title: "  Titel ", source: "share")?.reading?.title == "Titel")
+    // A sentence that happens to mention a link is still a sentence.
+    #expect(InboxItem.fromShared("Siehe https://example.org dazu", source: "share")?.reading == nil)
+}
